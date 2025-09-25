@@ -58,7 +58,6 @@ document.getElementById('movieInput').addEventListener('input', function (e) {
     searchMovie();
   }
 });
-// ===== UPCOMING MOVIES & TV =====
 const upcomingGrid = document.getElementById("upcomingGrid");
 const upcomingReload = document.getElementById("upcomingReload");
 
@@ -67,7 +66,6 @@ async function loadUpcoming(opts = {}) {
   upcomingGrid.innerHTML = `<p class="col-span-full text-center text-gray-500">Loading upcoming…</p>`;
 
   try {
-    // Build URLs
     const movieUrl = new URL(`${BASE}/movie/upcoming`);
     movieUrl.searchParams.set("api_key", API_KEY);
     if (region) movieUrl.searchParams.set("region", region);
@@ -76,7 +74,6 @@ async function loadUpcoming(opts = {}) {
     tvUrl.searchParams.set("api_key", API_KEY);
     if (region) tvUrl.searchParams.set("region", region);
 
-    // Fetch in parallel
     const [movieRes, tvRes] = await Promise.all([
       fetch(movieUrl.toString()),
       fetch(tvUrl.toString())
@@ -86,17 +83,14 @@ async function loadUpcoming(opts = {}) {
     let movies = Array.isArray(movieData.results) ? movieData.results : [];
     let tv     = Array.isArray(tvData.results) ? tvData.results : [];
 
-    // Normalize release date field
     movies = movies.map(m => ({ ...m, release_date: m.release_date || null, media_type: "movie" }));
     tv     = tv.map(t => ({ ...t, release_date: t.first_air_date || null, media_type: "tv" }));
 
-    // Merge, sort by date, limit to 20
     let all = [...movies, ...tv]
       .filter(i => i.poster_path)
       .sort((a, b) => new Date(a.release_date || 0) - new Date(b.release_date || 0))
       .slice(0, 20);
 
-    // Render
     upcomingGrid.innerHTML = `
       <div class="flex gap-4 overflow-x-auto no-scrollbar pb-2">
         ${all.length ? all.map(cardHTML).join("") : `<p class="text-gray-400">No upcoming titles found.</p>`}
@@ -108,9 +102,9 @@ async function loadUpcoming(opts = {}) {
   }
 }
 
-upcomingReload?.addEventListener("click", () => loadUpcoming(/* { region: "IQ" } */));
+upcomingReload?.addEventListener("click", () => loadUpcoming( ));
 
-// Call before trending/popular
+
 loadUpcoming();
 
 
@@ -218,5 +212,6 @@ popTabs.forEach(btn => {
 });
 // initial
 loadPopular("streaming");
+
 
 
